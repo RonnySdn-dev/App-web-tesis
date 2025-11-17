@@ -11,12 +11,8 @@ export default function Sidebar({ onClose }) {
         {
         name: 'Chat',
         href: '/dashboard/chat',
-        icon: '💬'
-        },
-        {
-        name: 'Historial',
-        href: '/dashboard/history', 
-        icon: '📚'
+        icon: '💬',
+        description: 'Asistente de estudio'
         }
     ]
 
@@ -54,12 +50,33 @@ export default function Sidebar({ onClose }) {
                     `}
                     >
                     <span className="text-xl">{item.icon}</span>
-                    <span className="font-medium">{item.name}</span>
+                    <div className="flex-1">
+                        <p className="font-medium">{item.name}</p>
+                        {item.description && (
+                        <p className={`text-xs ${isActive ? 'text-white/70' : 'text-light-400'}`}>
+                            {item.description}
+                        </p>
+                        )}
+                    </div>
                     </Link>
                 </li>
                 )
             })}
             </ul>
+
+            {/* Info adicional */}
+            <div className="mt-8 p-4 bg-dark-800 rounded-lg">
+            <div className="flex items-start space-x-2">
+                <span className="text-xl">💡</span>
+                <div>
+                <p className="text-sm font-semibold mb-1">Tip de estudio</p>
+                <p className="text-xs text-light-400">
+                    El historial de conversaciones está integrado en el chat. 
+                    Haz clic en "Mostrar Historial" dentro del chat para verlo.
+                </p>
+                </div>
+            </div>
+            </div>
         </nav>
 
         {/* User info */}
@@ -67,15 +84,15 @@ export default function Sidebar({ onClose }) {
             <div className="flex items-center space-x-3">
             <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
                 <span className="font-semibold">
-                    {currentUser ? currentUser.nombre.charAt(0).toUpperCase() : 'U'}
+                {currentUser ? currentUser.nombre.charAt(0).toUpperCase() : 'U'}
                 </span>
             </div>
             <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">
-                    {currentUser ? currentUser.nombre : 'Usuario'}
+                {currentUser ? currentUser.nombre : 'Usuario'}
                 </p>
                 <p className="text-xs text-light-400 truncate">
-                    {currentUser ? currentUser.email : 'No logueado'}
+                {currentUser ? currentUser.email : 'No logueado'}
                 </p>
             </div>
             </div>

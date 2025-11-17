@@ -28,10 +28,15 @@ export class ChatClient {
     static createConversation(userId, title) {
         const conversations = this.getConversations(userId);
         
-        // Verificar límite de 10 conversaciones
-        if (conversations.length >= 10) {
+        // Limpiar conversaciones vacías antes de crear una nueva
+        const nonEmptyConversations = conversations.filter(
+        conv => conv.messages && conv.messages.length > 0
+        );
+        
+        // Verificar límite de 10 conversaciones (solo las que tienen mensajes)
+        if (nonEmptyConversations.length >= 10) {
         // Eliminar la más antigua (FIFO)
-        conversations.shift();
+        nonEmptyConversations.shift();
         }
 
         const newConversation = {
@@ -43,8 +48,8 @@ export class ChatClient {
         updatedAt: new Date().toISOString()
         };
 
-        conversations.push(newConversation);
-        this.saveConversations(userId, conversations);
+        nonEmptyConversations.push(newConversation);
+        this.saveConversations(userId, nonEmptyConversations);
         
         return newConversation;
     }
@@ -61,9 +66,9 @@ export class ChatClient {
         const conversationIndex = conversations.findIndex(c => c.id === conversationId);
         
         if (conversationIndex === -1) {
-            console.error('Conversación no encontrada:', conversationId);
-            console.log('Conversaciones disponibles:', conversations.map(c => c.id));
-            throw new Error('Conversación no encontrada');
+        console.error('Conversación no encontrada:', conversationId);
+        console.log('Conversaciones disponibles:', conversations.map(c => c.id));
+        throw new Error('Conversación no encontrada');
         }
 
         const message = {
@@ -77,7 +82,7 @@ export class ChatClient {
         conversations[conversationIndex].updatedAt = new Date().toISOString();
         
         this.saveConversations(userId, conversations);
-
+        
         console.log('Mensaje agregado. Total de mensajes:', conversations[conversationIndex].messages.length);
         
         return message;
