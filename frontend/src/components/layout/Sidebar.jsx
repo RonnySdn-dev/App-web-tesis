@@ -16,6 +16,16 @@ export default function Sidebar({ onClose }) {
         }
     ]
 
+    // Agregar opción de admin si el usuario es administrador
+    if (currentUser && currentUser.rol === 'admin') {
+        menuItems.push({
+        name: 'Panel Admin',
+        href: '/admin/dashboard',
+        icon: '👑',
+        description: 'Gestión de usuarios'
+        })
+    }
+
     return (
         <div className="h-full bg-dark text-light flex flex-col">
         {/* Logo */}
