@@ -1,11 +1,15 @@
-'use client'
+export default function DashboardLayout({ children }) {
+    return <>{children}</>
+}
+/*'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react';
 import { AuthClient } from '@/lib/auth-client'
 import { AuthService } from '@/lib/auth'
 import Header from '@/components/layout/Header'
-import Sidebar from '@/components/layout/Sidebar'
+//import Sidebar from '@/components/layout/Sidebar'
+import NewSidebar from '@/components/layout/NewSidebar'
 
 export default function DashboardLayout({ children }) {
     const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -39,7 +43,7 @@ export default function DashboardLayout({ children }) {
     
     return (
         <div className="min-h-screen bg-light">
-        {/* Sidebar para móviles */}
+        {}
         {sidebarOpen && (
             <div 
             className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
@@ -47,15 +51,15 @@ export default function DashboardLayout({ children }) {
             />
         )}
         
-        {/* Sidebar */}
+        {}
         <div className={`
             fixed inset-y-0 left-0 z-50 w-64 bg-dark transform transition-transform duration-300 ease-in-out
             ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 lg:static lg:inset-0
         `}>
-            <Sidebar onClose={() => setSidebarOpen(false)} />
+            <NewSidebar onClose={() => setSidebarOpen(false)} />
         </div>
 
-        {/* Main content */}
+        {}
         <div className="lg:ml-64">
             <Header onMenuClick={() => setSidebarOpen(true)} />
             <main className="p-6">
@@ -64,4 +68,4 @@ export default function DashboardLayout({ children }) {
         </div>
         </div>
     )
-}
+}*/

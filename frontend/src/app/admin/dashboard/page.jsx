@@ -93,31 +93,58 @@ export default function AdminDashboard() {
     return (
         <div className="min-h-screen bg-light">
         {/* Header */}
-        <header className="bg-dark text-light py-4 px-6 shadow-lg">
+        <header className="bg-dark text-light py-4 px-6 shadow-lg sticky top-0 z-50">
             <div className="container mx-auto flex justify-between items-center">
-            <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
-                <span className="font-bold">A</span>
+                    <span className="font-bold text-lg">
+                    {currentUser?.nombre?.charAt(0).toUpperCase() || 'A'}
+                    </span>
                 </div>
                 <div>
-                <h1 className="text-xl font-bold">Panel de Administración</h1>
-                <p className="text-sm text-light-400">STUDYFETCH</p>
+                    <h1 className="text-xl font-bold">Panel de Administración</h1>
+                    <p className="text-sm text-light-400">
+                    {currentUser?.nombre} • STUDYFETCH
+                    </p>
                 </div>
-            </div>
-            <div className="flex items-center space-x-4">
+                </div>
+                
+                <div className="flex items-center space-x-4">
+                {/* Perfil del admin actual */}
+                <div className="hidden lg:flex items-center space-x-3 px-4 py-2 bg-dark-800 rounded-lg border border-dark-700">
+                    <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                    <span className="font-semibold text-sm">
+                        {currentUser?.nome?.charAt(0).toUpperCase() || 'A'}
+                    </span>
+                    </div>
+                    <div className="text-left">
+                    <p className="text-sm font-medium">{currentUser?.nombre}</p>
+                    <p className="text-xs text-light-400">{currentUser?.email}</p>
+                    </div>
+                </div>
+                
+                {/* Botón Ir al Chat */}
                 <button
-                onClick={() => router.push('/dashboard/chat')}
-                className="bg-primary hover:bg-primary-600 text-white px-4 py-2 rounded-lg transition"
+                    onClick={() => {
+                    console.log('Navegando a /dashboard/chat')
+                    router.push('/dashboard/chat')
+                    }}
+                    className="bg-primary hover:bg-primary-600 text-white px-4 py-2 rounded-lg transition font-semibold flex items-center gap-2"
                 >
-                Ir al Chat
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                    <span>Ir al Chat</span>
                 </button>
+                
+                {/* Botón Cerrar Sesión */}
                 <button
-                onClick={handleLogout}
-                className="border border-light-300 hover:bg-light-200 text-light px-4 py-2 rounded-lg transition"
+                    onClick={handleLogout}
+                    className="border border-light-300 hover:bg-light-200 hover:text-dark text-light px-4 py-2 rounded-lg transition font-semibold"
                 >
-                Cerrar Sesión
+                    Cerrar Sesión
                 </button>
-            </div>
+                </div>
             </div>
         </header>
 
