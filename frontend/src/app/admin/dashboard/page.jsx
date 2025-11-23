@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { AuthClient } from '@/lib/auth-client'
+import { PracticeClient } from '@/lib/practice-client'  // ← NUEVO IMPORT
 
 export default function AdminDashboard() {
     const [users, setUsers] = useState([])
@@ -9,6 +10,11 @@ export default function AdminDashboard() {
     const [showEditModal, setShowEditModal] = useState(false)
     const [searchTerm, setSearchTerm] = useState('')
     const [filterRole, setFilterRole] = useState('all')
+    // ========== NUEVO ESTADO PARA HISTORIAL DE NOTAS ==========
+    const [showScoresModal, setShowScoresModal] = useState(false)
+    const [selectedUserScores, setSelectedUserScores] = useState(null)
+    const [selectedUserInfo, setSelectedUserInfo] = useState(null)
+    // ==========================================================
     const router = useRouter()
     const currentUser = AuthClient.getCurrentUser()
 
@@ -70,6 +76,40 @@ export default function AdminDashboard() {
         AuthClient.logout()
         router.push('/auth/login')
     }
+
+    // ========== NUEVA FUNCIÓN: VER HISTORIAL DE NOTAS ==========
+    const handleViewScores = (user) => {
+        const results = PracticeClient.getResults(user.id)
+        const stats = PracticeClient.getStatistics(user.id)
+        
+        setSelectedUserInfo(user)
+        setSelectedUserScores({ results, stats })
+        setShowScoresModal(true)
+    }
+
+    const formatDate = (dateString) => {
+        const date = new Date(dateString)
+        return date.toLocaleDateString('es-PE', { 
+        day: '2-digit', 
+        month: 'short', 
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+        })
+    }
+
+    const getScoreColor = (score) => {
+        if (score <= 10) return 'text-red-600 bg-red-100'
+        if (score <= 16) return 'text-orange-600 bg-orange-100'
+        return 'text-green-600 bg-green-100'
+    }
+
+    const getScoreEmoji = (score) => {
+        if (score <= 10) return '🔴'
+        if (score <= 16) return '🟠'
+        return '🟢'
+    }
+    // ===========================================================
 
     // Filtrar usuarios
     const filteredUsers = users.filter(user => {
@@ -260,6 +300,15 @@ export default function AdminDashboard() {
                         </td>
                         <td className="px-6 py-4">
                             <div className="flex space-x-2">
+                                {/* ========== NUEVO BOTÓN: VER NOTAS ========== */}
+                                <button
+                                    onClick={() => handleViewScores(user)}
+                                    className="bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-1 rounded text-sm transition"
+                                    title="Ver historial de notas"
+                                >
+                                    📊 Notas
+                                </button>
+                                {/* ============================================ */}
                             <button
                                 onClick={() => handleEdit(user)}
                                 className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm transition"
@@ -344,6 +393,119 @@ export default function AdminDashboard() {
             </div>
             </div>
         )}
+
+        {/* ========== NUEVO MODAL: HISTORIAL DE NOTAS ========== */}
+        {showScoresModal && selectedUserScores && selectedUserInfo && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+            <div className="bg-white rounded-2xl p-8 max-w-3xl w-full my-8">
+                <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white font-bold">
+                    {selectedUserInfo.nombre.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                    <h2 className="text-2xl font-bold text-dark">Historial de Simulacros</h2>
+                    <p className="text-dark-600">{selectedUserInfo.nombre} • {selectedUserInfo.email}</p>
+                    </div>
+                </div>
+                <button
+                    onClick={() => {
+                    setShowScoresModal(false)
+                    setSelectedUserScores(null)
+                    setSelectedUserInfo(null)
+                    }}
+                    className="text-dark-400 hover:text-dark"
+                >
+                    ✕
+                </button>
+                </div>
+
+                {/* Estadísticas Generales */}
+                {selectedUserScores.stats.totalAttempts > 0 ? (
+                <>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div className="bg-blue-50 p-4 rounded-xl text-center">
+                        <p className="text-2xl font-bold text-blue-600">{selectedUserScores.stats.totalAttempts}</p>
+                        <p className="text-xs text-blue-600">Intentos</p>
+                    </div>
+                    <div className="bg-green-50 p-4 rounded-xl text-center">
+                        <p className="text-2xl font-bold text-green-600">{selectedUserScores.stats.averageScore}</p>
+                        <p className="text-xs text-green-600">Promedio</p>
+                    </div>
+                    <div className="bg-purple-50 p-4 rounded-xl text-center">
+                        <p className="text-2xl font-bold text-purple-600">{selectedUserScores.stats.highestScore}</p>
+                        <p className="text-xs text-purple-600">Máxima</p>
+                    </div>
+                    <div className="bg-orange-50 p-4 rounded-xl text-center">
+                        <p className="text-2xl font-bold text-orange-600">{selectedUserScores.stats.lowestScore}</p>
+                        <p className="text-xs text-orange-600">Mínima</p>
+                    </div>
+                    </div>
+
+                    {/* Lista de Resultados */}
+                    <div className="max-h-96 overflow-y-auto">
+                    <h3 className="font-semibold text-dark mb-3">Historial Completo</h3>
+                    <div className="space-y-3">
+                        {selectedUserScores.results
+                        .sort((a, b) => b.timestamp - a.timestamp)
+                        .map((result, index) => (
+                            <div 
+                            key={result.id} 
+                            className="bg-light-50 p-4 rounded-xl border border-light-300 hover:shadow-md transition"
+                            >
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                <div className="text-2xl">
+                                    {getScoreEmoji(result.score)}
+                                </div>
+                                <div>
+                                    <p className="text-sm text-dark-600">
+                                    Intento #{selectedUserScores.results.length - index}
+                                    </p>
+                                    <p className="text-xs text-dark-400">
+                                    {formatDate(result.date)}
+                                    </p>
+                                </div>
+                                </div>
+                                <div className="text-right">
+                                <div className={`inline-flex items-center px-4 py-2 rounded-lg font-bold text-2xl ${getScoreColor(result.score)}`}>
+                                    {result.score.toFixed(1)}
+                                </div>
+                                <p className="text-xs text-dark-400 mt-1">
+                                    Tiempo: {Math.floor(result.timeSpent / 60)}:{(result.timeSpent % 60).toString().padStart(2, '0')} min
+                                </p>
+                                </div>
+                            </div>
+                            </div>
+                        ))}
+                    </div>
+                    </div>
+                </>
+                ) : (
+                <div className="text-center py-12">
+                    <div className="text-6xl mb-4">📚</div>
+                    <p className="text-dark-600 text-lg">
+                    Este usuario aún no ha realizado ningún simulacro
+                    </p>
+                </div>
+                )}
+
+                <div className="mt-6">
+                <button
+                    onClick={() => {
+                    setShowScoresModal(false)
+                    setSelectedUserScores(null)
+                    setSelectedUserInfo(null)
+                    }}
+                    className="w-full bg-primary hover:bg-primary-600 text-white py-3 rounded-lg font-semibold transition"
+                >
+                    Cerrar
+                </button>
+                </div>
+            </div>
+            </div>
+        )}
+        {/* ==================================================== */}
         </div>
     )
 }

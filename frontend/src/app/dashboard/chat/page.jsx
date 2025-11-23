@@ -21,7 +21,8 @@ import {
     Crown,
     Trash2,
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
+    FileText  // ← NUEVO ICONO
     } from 'lucide-react'
 
     const glassPanelClasses = 'bg-white/10 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] rounded-[2rem] text-white'
@@ -240,6 +241,18 @@ import {
                     <User className="w-5 h-5" />
                     <span>Ver Perfil</span>
                     </button>
+                    {/* ========== NUEVO BOTÓN: REALIZAR SIMULACRO ========== */}
+                    <button 
+                        onClick={() => {
+                        router.push('/dashboard/practice')
+                        setShowProfileMenu(false)
+                        }}
+                        className="w-full flex items-center gap-3 p-3 hover:bg-blue-50 rounded-xl transition text-dark text-left"
+                    >
+                        <FileText className="w-5 h-5 text-blue-600" />
+                        <span className="font-medium">Realizar Simulacro</span>
+                    </button>
+                    {/* ===================================================== */}
 
                     {currentUser?.rol === 'admin' && (
                     <button 
